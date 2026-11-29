@@ -213,7 +213,7 @@ button:disabled{opacity:.45;filter:grayscale(.4)}
  <p>✦ Ad-free gameplay<br>✦ Exclusive VIP bike skins · 4 premium finishes<br>✦ 250 bonus credits every day<br>✦ VIP weekly challenges<br>✦ Extra daily rewards</p>
  <button id="vipBuy">GET VIP · $4.99</button>
  <p class="small" id="vipStatus">VIP inactive</p>
- <p class="small" id="vipNote">One-time purchase · yours forever. Demo on the web — no real payment.</p>
+ <p class="small" id="vipNote">One-time purchase of $4.99 on the Microsoft Store · yours forever.</p>
  <div class="row"><button class="secondary" id="vipBack">BACK</button></div>
  </div></div>
 <div id="dailyPanel" class="overlay hidden"><div class="panel">
@@ -265,8 +265,9 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
      Center (Evasion S > Add-ons) as a durable add-on priced $4.99 USD one-time
      BEFORE 1.1 ships. The game references it by this exact string.
    - Real purchases ONLY run inside the Microsoft Store app (Windows Runtime
-     Store API present). On the plain web / GitHub Pages the VIP button keeps
-     the original demo behavior — no real charge is ever attempted there.
+     Store API present). On the plain web / GitHub Pages VIP is NOT granted
+     for free — the button tells the player VIP is a one-time $4.99 purchase
+     on the Microsoft Store. No demo VIP: VIP is paid only.
    - On startup in the Store, the game checks the user's owned add-ons and
      restores VIP if the pass was bought before (reinstall-safe).
    ADS: Google AdSense — Ad Placement API (H5 Games Ads) for rewarded ads,
@@ -287,7 +288,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const AD_CONFIG={
  provider:'Google AdSense — Ad Placement API (H5 Games Ads)',
  publisherId:'ca-pub-6077643597972939',   // AdSense property code (Solis's account)
- bannerSlot:'',    // AdSense display ad-unit ID for the menu banner (numeric)
+ bannerSlot:'9820193734',    // AdSense display ad-unit ID for the menu banner (numeric) — 'Peach City Ad Center', created Nov 28, 2026
  rewardedBonus:250, // coins granted for watching a rewarded ad to completion
  testMode:false    // true = load the Ad Placement API in test mode (data-adbreak-test)
 };
@@ -298,11 +299,11 @@ const adBreak=adConfig;
 function storeCtx(){try{if(typeof Windows!=='undefined'&&Windows.Services&&Windows.Services.Store&&Windows.Services.Store.StoreContext)return Windows.Services.Store.StoreContext.getDefault();}catch(e){}return null;}
 function isStore(){return !!storeCtx();}
 function grantVip(){vip=true;localStorage.setItem('evasionVip','yes');updateWallet();renderVipSkins();}
-function updateVipButton(){const b=$('vipBuy');if(b){if(vip){b.textContent='VIP ACTIVE ✓';b.disabled=true;}else if(isStore()){b.textContent='GET VIP · '+VIP_PRICE_LABEL;b.disabled=false;}else{b.textContent='ACTIVATE VIP · DEMO';b.disabled=false;}}const n=$('vipNote');if(n){n.textContent=vip?'VIP active — all 4 VIP skins unlocked.':(isStore()?'One-time purchase of '+VIP_PRICE_LABEL+' through the Microsoft Store · yours forever.':'Demo on the web — no real payment is taken.');}}
+function updateVipButton(){const b=$('vipBuy');if(b){if(vip){b.textContent='VIP ACTIVE ✓';b.disabled=true;}else if(isStore()){b.textContent='GET VIP · '+VIP_PRICE_LABEL;b.disabled=false;}else{b.textContent='GET VIP · '+VIP_PRICE_LABEL;b.disabled=false;}}const n=$('vipNote');if(n){n.textContent=vip?'VIP active — all 4 VIP skins unlocked.':(isStore()?'One-time purchase of '+VIP_PRICE_LABEL+' through the Microsoft Store · yours forever.':'One-time purchase of '+VIP_PRICE_LABEL+' on the Microsoft Store · yours forever.');}}
 async function buyVip(){
  if(vip){alert('VIP is already active.');return;}
  const ctx=storeCtx();
- if(!ctx){grantVip();alert('VIP demo activated. No subscription or charge was created.');return;}
+ if(!ctx){alert('VIP is a one-time '+VIP_PRICE_LABEL+' purchase on the Microsoft Store. Get the game there to unlock all 4 VIP skins.');return;}
  try{
   const res=await ctx.requestPurchaseAsync(VIP_PRODUCT_ID);
   const st=res&&res.status;
